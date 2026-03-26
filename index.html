@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catalog Produse 3D — PiggySnek</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,300&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #f2f2f8;
+    --surface: #ffffff;
+    --surface-2: #f5f5fb;
+    --border: #e2e2ec;
+    --accent: #6c5ce7;
+    --accent-dim: rgba(108,92,231,0.08);
+    --accent-mid: rgba(108,92,231,0.25);
+    --text: #1a1a2e;
+    --text-dim: #64648c;
+    --canvas-bg: #f0f0f8;
+    --model-color: #6c5ce7;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 0 var(--border);
+  }
+
+  .logo { display: flex; align-items: center; gap: 10px; }
+
+  .logo-icon {
+    width: 34px; height: 34px;
+    background: var(--accent);
+    border-radius: 9px;
+    display: grid; place-items: center;
+  }
+
+  .logo-icon svg { width: 18px; height: 18px; color: #fff; }
+
+  .logo-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.5px;
+  }
+
+  .logo-text span { color: var(--accent); }
+
+  .header-right { display: flex; align-items: center; gap: 12px; }
+
+  .header-badge {
+    background: var(--accent-dim);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .btn-viewer {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 18px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    text-decoration: none;
+  }
+
+  .btn-viewer:hover {
+    border-color: var(--accent-mid);
+    color: var(--accent);
+    background: var(--accent-dim);
+  }
+
+  .btn-viewer svg { flex-shrink: 0; }
+
+  /* ── Hero ── */
+  .hero {
+    padding: 72px 40px 52px;
+    text-align: center;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-bottom: 22px;
+  }
+
+  .hero-tag svg { width: 12px; height: 12px; }
+
+  .hero h1 {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(26px, 4.5vw, 40px);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  .hero h1 em { color: var(--accent); font-style: normal; }
+
+  .hero p {
+    font-size: 16px;
+    color: var(--text-dim);
+    line-height: 1.75;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* ── Products section ── */
+  .products-section {
+    padding: 8px 40px 72px;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .section-header h2 {
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.5px;
+  }
+
+  .section-divider {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .section-count {
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: 'Space Mono', monospace;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 3px 12px;
+    border-radius: 20px;
+  }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 22px;
+  }
+
+  /* ── Product card ── */
+  .product-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    transition: box-shadow 0.25s, border-color 0.25s, transform 0.25s;
+  }
+
+  .product-card:hover {
+    box-shadow: 0 12px 40px rgba(108,92,231,0.12);
+    border-color: rgba(108,92,231,0.3);
+    transform: translateY(-2px);
+  }
+
+  .card-canvas-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: var(--canvas-bg);
+    overflow: hidden;
+  }
+
+  .card-canvas-wrap canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    cursor: grab;
+  }
+
+  .card-canvas-wrap canvas:active { cursor: grabbing; }
+
+  /* Loader */
+  .card-loader {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--canvas-bg);
+    z-index: 5;
+    transition: opacity 0.4s;
+  }
+
+  .card-loader.hidden { opacity: 0; pointer-events: none; }
+
+  .card-loader .spinner {
+    width: 30px; height: 30px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .card-loader p { font-size: 12px; color: var(--text-dim); }
+
+  /* Error */
+  .card-error {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--canvas-bg);
+    color: var(--text-dim);
+    font-size: 12px;
+    text-align: center;
+    padding: 24px;
+  }
+
+  .card-error.visible { display: flex; }
+
+  .card-error .err-icon {
+    width: 40px; height: 40px;
+    background: #fff0ef;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    color: #e05e5e;
+  }
+
+  .card-error strong { color: var(--text); font-size: 13px; display: block; margin-bottom: 2px; }
+
+  /* Hint overlay */
+  .hint-overlay {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    display: flex;
+    gap: 5px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .card-canvas-wrap:hover .hint-overlay { opacity: 1; }
+
+  .hint-chip {
+    background: rgba(255,255,255,0.88);
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 10px;
+    color: var(--text-dim);
+    backdrop-filter: blur(6px);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* Auto-rotate badge */
+  .rotate-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(255,255,255,0.88);
+    border: 1px solid rgba(0,0,0,0.07);
+    border-radius: 6px;
+    padding: 3px 9px;
+    font-size: 10px;
+    color: var(--text-dim);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    z-index: 4;
+    transition: opacity 0.3s;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .rotate-badge .dot {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .rotate-badge.paused .dot { background: #aaa; animation: none; }
+  .rotate-badge.paused { color: #aaa; }
+
+  /* ── Card body ── */
+  .card-body { padding: 16px 20px 20px; }
+
+  .card-meta {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 8px;
+  }
+
+  .card-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .card-subtitle {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 3px;
+  }
+
+  .card-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-dim);
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .variants-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .variants-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+
+  .variant-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.18s;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .variant-btn .v-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--border);
+    flex-shrink: 0;
+    transition: background 0.18s;
+  }
+
+  .variant-btn:hover { border-color: var(--accent-mid); color: var(--accent); background: var(--accent-dim); }
+  .variant-btn:hover .v-dot { background: var(--accent-mid); }
+
+  .variant-btn.active { background: var(--accent); border-color: var(--accent); color: white; font-weight: 700; }
+  .variant-btn.active .v-dot { background: rgba(255,255,255,0.5); }
+
+  /* ── Footer ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 40px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 13px;
+    background: var(--surface);
+  }
+
+  footer strong { color: var(--text); }
+
+  /* ── Responsive ── */
+  @media (max-width: 860px) {
+    header { padding: 12px 20px; }
+    .hero { padding: 48px 20px 36px; }
+    .products-section { padding: 8px 20px 52px; }
+    .products-grid { grid-template-columns: 1fr; }
+    .header-badge { display: none; }
+  }
+
+  @media (max-width: 480px) {
+    .variants-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+    <div class="logo-text">Piggy<span>Snek</span></div>
+  </div>
+  <div class="header-right">
+    <div class="header-badge">Catalog 3D</div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-tag">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+    </svg>
+    Modele 3D printabile
+  </div>
+  <h1>Colecția <em>PiggySnek</em></h1>
+  <p>Explorează toate variantele disponibile. Rotește, mărește și inspectează fiecare model direct în browser.</p>
+</section>
+
+<section class="products-section">
+  <div class="section-header">
+    <h2>Toate produsele</h2>
+    <div class="section-divider"></div>
+    <span class="section-count">5 modele · 4 variante fiecare</span>
+  </div>
+  <div class="products-grid" id="products-grid"></div>
+</section>
+
+<footer>
+  <strong>PiggySnek</strong> · Catalog modele 3D · Rotire automată · Interacțiune completă
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ── STL Loader ──────────────────────────────────────────────────────────────
+class STLLoader {
+  parse(data) {
+    const isBinary = (d) => {
+      if (d.byteLength < 84) return false;
+      const numTri = new DataView(d).getUint32(80, true);
+      return d.byteLength === 84 + numTri * 50;
+    };
+    return isBinary(data) ? this.parseBinary(data) : this.parseASCII(new TextDecoder().decode(data));
+  }
+
+  parseBinary(data) {
+    const dv = new DataView(data);
+    const numTri = dv.getUint32(80, true);
+    const geo = new THREE.BufferGeometry();
+    const verts = new Float32Array(numTri * 9);
+    const normals = new Float32Array(numTri * 9);
+    for (let i = 0; i < numTri; i++) {
+      const off = 84 + i * 50;
+      const nx = dv.getFloat32(off, true), ny = dv.getFloat32(off+4, true), nz = dv.getFloat32(off+8, true);
+      for (let j = 0; j < 3; j++) {
+        const vOff = off + 12 + j * 12;
+        const idx = i * 9 + j * 3;
+        verts[idx]     = dv.getFloat32(vOff, true);
+        verts[idx+1]   = dv.getFloat32(vOff+4, true);
+        verts[idx+2]   = dv.getFloat32(vOff+8, true);
+        normals[idx] = nx; normals[idx+1] = ny; normals[idx+2] = nz;
+      }
+    }
+    geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+    return geo;
+  }
+
+  parseASCII(text) {
+    const geo = new THREE.BufferGeometry();
+    const verts = [], normals = [];
+    const re = /facet\s+normal\s+([\d.e+-]+)\s+([\d.e+-]+)\s+([\d.e+-]+)\s+outer\s+loop\s+vertex\s+([\d.e+-]+)\s+([\d.e+-]+)\s+([\d.e+-]+)\s+vertex\s+([\d.e+-]+)\s+([\d.e+-]+)\s+([\d.e+-]+)\s+vertex\s+([\d.e+-]+)\s+([\d.e+-]+)\s+([\d.e+-]+)\s+endloop\s+endfacet/gi;
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      const nx = parseFloat(m[1]), ny = parseFloat(m[2]), nz = parseFloat(m[3]);
+      for (let j = 0; j < 3; j++) {
+        verts.push(parseFloat(m[4+j*3]), parseFloat(m[5+j*3]), parseFloat(m[6+j*3]));
+        normals.push(nx, ny, nz);
+      }
+    }
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+    return geo;
+  }
+}
+
+// ── Minimal Orbit Controls ───────────────────────────────────────────────────
+class SimpleOrbitControls {
+  constructor(camera, el) {
+    this.camera = camera;
+    this.el = el;
+    this.target = new THREE.Vector3();
+    this.spherical = new THREE.Spherical();
+    this.sphericalDelta = new THREE.Spherical();
+    this.panOffset = new THREE.Vector3();
+    this.scale = 1;
+    this.rotateSpeed = 1;
+    this.zoomSpeed = 1.2;
+    this.panSpeed = 1;
+    this.enableDamping = true;
+    this.dampingFactor = 0.09;
+    const offset = new THREE.Vector3();
+    offset.copy(camera.position).sub(this.target);
+    this.spherical.setFromVector3(offset);
+    this._rotateStart = new THREE.Vector2();
+    this._panStart = new THREE.Vector2();
+    this._state = 0;
+    this._touches = {};
+    this._lastPinchDist = 0;
+    el.addEventListener('pointerdown', e => this._onDown(e));
+    el.addEventListener('pointermove', e => this._onMove(e));
+    el.addEventListener('pointerup',   () => this._state = 0);
+    el.addEventListener('wheel',       e => this._onWheel(e), { passive: false });
+    el.addEventListener('touchstart',  e => this._onTStart(e), { passive: false });
+    el.addEventListener('touchmove',   e => this._onTMove(e),  { passive: false });
+    el.addEventListener('touchend',    e => { for (const t of e.changedTouches) delete this._touches[t.identifier]; this._lastPinchDist = 0; });
+    el.addEventListener('contextmenu', e => e.preventDefault());
+  }
+
+  _onDown(e) {
+    if (e.pointerType === 'touch') return;
+    this._state = e.button === 0 ? 1 : e.button === 2 ? 2 : 0;
+    if (this._state === 1) this._rotateStart.set(e.clientX, e.clientY);
+    if (this._state === 2) this._panStart.set(e.clientX, e.clientY);
+    this.el.setPointerCapture(e.pointerId);
+  }
+
+  _onMove(e) {
+    if (e.pointerType === 'touch') return;
+    if (this._state === 1) {
+      const dx = e.clientX - this._rotateStart.x, dy = e.clientY - this._rotateStart.y;
+      this.sphericalDelta.theta -= 2 * Math.PI * dx / this.el.clientHeight * this.rotateSpeed;
+      this.sphericalDelta.phi   -= 2 * Math.PI * dy / this.el.clientHeight * this.rotateSpeed;
+      this._rotateStart.set(e.clientX, e.clientY);
+    }
+    if (this._state === 2) {
+      this._pan(e.clientX - this._panStart.x, e.clientY - this._panStart.y);
+      this._panStart.set(e.clientX, e.clientY);
+    }
+  }
+
+  _onWheel(e) {
+    e.preventDefault();
+    this.scale *= e.deltaY > 0 ? 1 / this.zoomSpeed : this.zoomSpeed;
+  }
+
+  _onTStart(e) {
+    e.preventDefault();
+    for (const t of e.changedTouches) this._touches[t.identifier] = { x: t.clientX, y: t.clientY };
+    if (e.touches.length === 2) {
+      const [a, b] = [e.touches[0], e.touches[1]];
+      this._lastPinchDist = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    }
+  }
+
+  _onTMove(e) {
+    e.preventDefault();
+    if (e.touches.length === 1) {
+      const t = e.touches[0];
+      const prev = this._touches[t.identifier] || { x: t.clientX, y: t.clientY };
+      const dx = t.clientX - prev.x, dy = t.clientY - prev.y;
+      this.sphericalDelta.theta -= 2 * Math.PI * dx / this.el.clientHeight * this.rotateSpeed;
+      this.sphericalDelta.phi   -= 2 * Math.PI * dy / this.el.clientHeight * this.rotateSpeed;
+      this._touches[t.identifier] = { x: t.clientX, y: t.clientY };
+    }
+    if (e.touches.length === 2) {
+      const [a, b] = [e.touches[0], e.touches[1]];
+      const dist = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+      if (this._lastPinchDist > 0) this.scale *= dist / this._lastPinchDist;
+      this._lastPinchDist = dist;
+      this._touches[a.identifier] = { x: a.clientX, y: a.clientY };
+      this._touches[b.identifier] = { x: b.clientX, y: b.clientY };
+    }
+  }
+
+  _pan(dx, dy) {
+    const offset = new THREE.Vector3().copy(this.camera.position).sub(this.target);
+    let td = offset.length() * Math.tan(this.camera.fov / 2 * Math.PI / 180);
+    const v = new THREE.Vector3();
+    v.setFromMatrixColumn(this.camera.matrix, 0);
+    v.multiplyScalar(-2 * dx * td / this.el.clientHeight * this.panSpeed);
+    this.panOffset.add(v);
+    v.setFromMatrixColumn(this.camera.matrix, 1);
+    v.multiplyScalar(2 * dy * td / this.el.clientHeight * this.panSpeed);
+    this.panOffset.add(v);
+  }
+
+  update() {
+    const offset = new THREE.Vector3().copy(this.camera.position).sub(this.target);
+    this.spherical.setFromVector3(offset);
+    if (this.enableDamping) {
+      this.spherical.theta += this.sphericalDelta.theta * this.dampingFactor;
+      this.spherical.phi   += this.sphericalDelta.phi   * this.dampingFactor;
+    } else {
+      this.spherical.theta += this.sphericalDelta.theta;
+      this.spherical.phi   += this.sphericalDelta.phi;
+    }
+    this.spherical.phi    = Math.max(0.01, Math.min(Math.PI - 0.01, this.spherical.phi));
+    this.spherical.radius = Math.max(0.1, Math.min(10000, this.spherical.radius * this.scale));
+    this.target.add(this.panOffset);
+    offset.setFromSpherical(this.spherical);
+    this.camera.position.copy(this.target).add(offset);
+    this.camera.lookAt(this.target);
+    if (this.enableDamping) {
+      this.sphericalDelta.theta *= (1 - this.dampingFactor);
+      this.sphericalDelta.phi   *= (1 - this.dampingFactor);
+    } else { this.sphericalDelta.set(0, 0, 0); }
+    this.panOffset.set(0, 0, 0);
+    this.scale = 1;
+  }
+}
+
+// ── Product Viewer ───────────────────────────────────────────────────────────
+const stlLoader = new STLLoader();
+
+class ProductViewer {
+  constructor(canvasEl, loaderEl, errorEl, rotateBadgeEl) {
+    this.canvas      = canvasEl;
+    this.loaderEl    = loaderEl;
+    this.errorEl     = errorEl;
+    this.rotateBadge = rotateBadgeEl;
+    this.autoRotate  = true;
+    this.currentMesh = null;
+    this.animId      = null;
+    this._setup();
+    this._bindResize();
+    this._bindInteraction();
+    this._loop();
+  }
+
+  _setup() {
+    const w = this.canvas.parentElement.clientWidth;
+    const h = this.canvas.parentElement.clientHeight;
+
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: false });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setSize(w, h);
+    this.renderer.setClearColor(0xf0f0f8, 1);
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.outputEncoding = THREE.sRGBEncoding;
+
+    this.scene  = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 10000);
+    this.camera.position.set(4, 3, 5);
+
+    this.controls = new SimpleOrbitControls(this.camera, this.canvas);
+
+    // Lights — tuned for white background
+    this.scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const d1 = new THREE.DirectionalLight(0xffffff, 0.9);
+    d1.position.set(5, 10, 7); d1.castShadow = true; d1.shadow.mapSize.set(512, 512);
+    this.scene.add(d1);
+    const d2 = new THREE.DirectionalLight(0xd0c8ff, 0.35);
+    d2.position.set(-6, 4, -4);
+    this.scene.add(d2);
+    this.scene.add(new THREE.HemisphereLight(0xeef0ff, 0xfff8ee, 0.3));
+  }
+
+  _bindResize() {
+    this._resizeObs = new ResizeObserver(() => this._onResize());
+    this._resizeObs.observe(this.canvas.parentElement);
+  }
+
+  _onResize() {
+    const w = this.canvas.parentElement.clientWidth;
+    const h = this.canvas.parentElement.clientHeight;
+    if (!w || !h) return;
+    this.renderer.setSize(w, h);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+  }
+
+  _bindInteraction() {
+    const pause = () => {
+      if (this.autoRotate) {
+        this.autoRotate = false;
+        this.rotateBadge.classList.add('paused');
+        this.rotateBadge.querySelector('.dot').style.display = 'none';
+        this.rotateBadge.querySelector('.label').textContent = 'Manual';
+      }
+    };
+    this.canvas.addEventListener('pointerdown', pause);
+    this.canvas.addEventListener('wheel', pause, { passive: true });
+  }
+
+  loadSTL(url) {
+    this.loaderEl.classList.remove('hidden');
+    this.errorEl.classList.remove('visible');
+    this.autoRotate = true;
+    this.rotateBadge.classList.remove('paused');
+    const dotEl = this.rotateBadge.querySelector('.dot');
+    if (dotEl) dotEl.style.display = '';
+    const lblEl = this.rotateBadge.querySelector('.label');
+    if (lblEl) lblEl.textContent = 'Auto';
+
+    fetch(url)
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+      .then(buf => {
+        const geo = stlLoader.parse(buf);
+        geo.computeBoundingBox();
+        geo.computeVertexNormals();
+
+        if (this.currentMesh) {
+          this.scene.remove(this.currentMesh);
+          this.currentMesh.geometry.dispose();
+          this.currentMesh.material.dispose();
+          this.currentMesh = null;
+        }
+
+        const mat = new THREE.MeshPhysicalMaterial({
+          color: 0x6c5ce7,
+          metalness: 0.05,
+          roughness: 0.3,
+          clearcoat: 0.4,
+          clearcoatRoughness: 0.35,
+          side: THREE.DoubleSide,
+        });
+
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.castShadow = true;
+
+        // Center & scale to fit
+        const box    = new THREE.Box3().setFromObject(mesh);
+        const center = box.getCenter(new THREE.Vector3());
+        const size   = box.getSize(new THREE.Vector3());
+        const maxDim = Math.max(size.x, size.y, size.z);
+        const sc     = 4 / maxDim;
+        mesh.scale.setScalar(sc);
+        mesh.position.sub(center.multiplyScalar(sc));
+
+        this.scene.add(mesh);
+        this.currentMesh = mesh;
+
+        // Reset camera
+        this.camera.position.set(4, 3, 5);
+        this.controls.target.set(0, 0, 0);
+        this.controls.spherical.setFromVector3(
+          new THREE.Vector3().copy(this.camera.position).sub(this.controls.target)
+        );
+
+        this.loaderEl.classList.add('hidden');
+      })
+      .catch(err => {
+        console.error('STL load error:', err);
+        this.loaderEl.classList.add('hidden');
+        this.errorEl.classList.add('visible');
+      });
+  }
+
+  _loop() {
+    this.animId = requestAnimationFrame(() => this._loop());
+    if (this.autoRotate && this.currentMesh) {
+      this.controls.spherical.theta += 0.006;
+      const off = new THREE.Vector3().setFromSpherical(this.controls.spherical);
+      this.camera.position.copy(this.controls.target).add(off);
+      this.camera.lookAt(this.controls.target);
+    } else {
+      this.controls.update();
+    }
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  destroy() {
+    cancelAnimationFrame(this.animId);
+    this._resizeObs.disconnect();
+    this.renderer.dispose();
+  }
+}
+
+// ── Product data ─────────────────────────────────────────────────────────────
+const PRODUCTS = [
+  {
+    id: 2, name: 'PiggySnek #2',
+    desc: 'Varianta clasică, perfectă pentru colecție',
+    variants: [
+      { label: 'Standard',         file: 'stl/PiggySnek_2.stl' },
+      { label: 'Breloc',           file: 'stl/PiggySnek_2_Keyring.stl' },
+      { label: 'Ochi Multicolor',  file: 'stl/PiggySnek_2_Multicolor_Eyes.stl' },
+      { label: 'Zâmbet Multicolor',file: 'stl/PiggySnek_2_Multicolor_Smile.stl' },
+    ]
+  },
+  {
+    id: 3, name: 'PiggySnek #3',
+    desc: 'Design actualizat cu detalii rafinate',
+    variants: [
+      { label: 'Standard',         file: 'stl/PiggySnek_3.stl' },
+      { label: 'Breloc',           file: 'stl/PiggySnek_3_Keyring.stl' },
+      { label: 'Ochi Multicolor',  file: 'stl/PiggySnek_3_Multicolor_Eyes.stl' },
+      { label: 'Zâmbet Multicolor',file: 'stl/PiggySnek_3_Multicolor_Smile.stl' },
+    ]
+  },
+  {
+    id: 4, name: 'PiggySnek #4',
+    desc: 'Formă compactă, ideală pentru printare rapidă',
+    variants: [
+      { label: 'Standard',         file: 'stl/PiggySnek_4.stl' },
+      { label: 'Breloc',           file: 'stl/PiggySnek_4_Keyring.stl' },
+      { label: 'Ochi Multicolor',  file: 'stl/PiggySnek_4_Multicolor_Eyes.stl' },
+      { label: 'Zâmbet Multicolor',file: 'stl/PiggySnek_4_Multicolor_Smile.stl' },
+    ]
+  },
+  {
+    id: 14, name: 'PiggySnek #14',
+    desc: 'Ediție specială cu geometrie complexă',
+    variants: [
+      { label: 'Standard',         file: 'stl/PiggySnek_14.stl' },
+      { label: 'Breloc',           file: 'stl/PiggySnek_14_Keyring.stl' },
+      { label: 'Ochi Multicolor',  file: 'stl/PiggySnek_14_Multicolor_Eyes.stl' },
+      { label: 'Zâmbet Multicolor',file: 'stl/PiggySnek_14_Multicolor_Smile.stl' },
+    ]
+  },
+  {
+    id: 22, name: 'PiggySnek #22',
+    desc: 'Cel mai recent model din colecție',
+    variants: [
+      { label: 'Standard',         file: 'stl/PiggySnek_22.stl' },
+      { label: 'Breloc',           file: 'stl/PiggySnek_22_Keyring.stl' },
+      { label: 'Ochi Multicolor',  file: 'stl/PiggySnek_22_Multicolor_Eyes.stl' },
+      { label: 'Zâmbet Multicolor',file: 'stl/PiggySnek_22_Multicolor_Smile.stl' },
+    ]
+  },
+];
+
+// ── Build cards ──────────────────────────────────────────────────────────────
+const grid = document.getElementById('products-grid');
+
+PRODUCTS.forEach(product => {
+  // Create card HTML
+  const card = document.createElement('div');
+  card.className = 'product-card';
+
+  const canvasId   = `canvas-${product.id}`;
+  const loaderId   = `loader-${product.id}`;
+  const errorId    = `error-${product.id}`;
+  const badgeId    = `badge-${product.id}`;
+  const variantsId = `variants-${product.id}`;
+
+  card.innerHTML = `
+    <div class="card-canvas-wrap">
+      <canvas id="${canvasId}"></canvas>
+      <div class="card-loader" id="${loaderId}">
+        <div class="spinner"></div>
+        <p>Se încarcă modelul…</p>
+      </div>
+      <div class="card-error" id="${errorId}">
+        <div class="err-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+        </div>
+        <div><strong>Nu s-a putut încărca</strong>Rulează pagina printr-un server local (ex: Live Server)</div>
+      </div>
+      <div class="rotate-badge" id="${badgeId}">
+        <div class="dot"></div>
+        <span class="label">Auto</span>
+      </div>
+      <div class="hint-overlay">
+        <span class="hint-chip">LMB rotire</span>
+        <span class="hint-chip">Scroll zoom</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-meta">
+        <div>
+          <div class="card-title">${product.name}</div>
+          <div class="card-subtitle">${product.desc}</div>
+        </div>
+        <span class="card-num">#${product.id}</span>
+      </div>
+      <div class="variants-label">Variante disponibile</div>
+      <div class="variants-grid" id="${variantsId}"></div>
+    </div>
+  `;
+
+  grid.appendChild(card);
+
+  // Build variant buttons
+  const varGrid = card.querySelector(`#${variantsId}`);
+  let viewer;
+
+  product.variants.forEach((v, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'variant-btn' + (idx === 0 ? ' active' : '');
+    btn.innerHTML = `<span class="v-dot"></span>${v.label}`;
+    btn.addEventListener('click', () => {
+      varGrid.querySelectorAll('.variant-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (viewer) viewer.loadSTL(v.file);
+    });
+    varGrid.appendChild(btn);
+  });
+
+  // Init viewer after layout is painted (so canvas has size)
+  requestAnimationFrame(() => {
+    const canvasEl = document.getElementById(canvasId);
+    const loaderEl = document.getElementById(loaderId);
+    const errorEl  = document.getElementById(errorId);
+    const badgeEl  = document.getElementById(badgeId);
+    viewer = new ProductViewer(canvasEl, loaderEl, errorEl, badgeEl);
+    viewer.loadSTL(product.variants[0].file);
+  });
+});
+</script>
+</body>
+</html>
